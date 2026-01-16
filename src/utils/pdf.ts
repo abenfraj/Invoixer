@@ -1,15 +1,7 @@
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 import type { Quote, Client, User } from '../types';
 import { calculateQuoteTotals, formatCurrency, formatDate, getUnitLabel } from './calculations';
-
-// Extend jsPDF types
-declare module 'jspdf' {
-  interface jsPDF {
-    autoTable: (options: unknown) => jsPDF;
-    lastAutoTable: { finalY: number };
-  }
-}
 
 export function generatePDF(quote: Quote, client: Client, user: User): void {
   const doc = new jsPDF();
@@ -17,69 +9,85 @@ export function generatePDF(quote: Quote, client: Client, user: User): void {
   const margin = 20;
   let yPos = margin;
 
-  // Colors
-  const primaryColor: [number, number, number] = [37, 99, 235]; // primary-600
+  // Colors - Using indigo theme
+  const primaryColor: [number, number, number] = [79, 70, 229]; // indigo-600
   const textColor: [number, number, number] = [17, 24, 39]; // gray-900
   const mutedColor: [number, number, number] = [107, 114, 128]; // gray-500
 
-  // Header Background
+  // Header Background with gradient effect
   doc.setFillColor(...primaryColor);
-  doc.rect(0, 0, pageWidth, 45, 'F');
+  doc.rect(0, 0, pageWidth, 50, 'F');
+
+  // Lighter overlay for depth
+  doc.setFillColor(99, 102, 241); // indigo-500
+  doc.rect(0, 0, pageWidth, 25, 'F');
 
   // Company Name
   doc.setTextColor(255, 255, 255);
-  doc.setFontSize(20);
+  doc.setFontSize(22);
   doc.setFont('helvetica', 'bold');
-  doc.text(user.companyName, margin, yPos + 8);
+  doc.text(user.companyName, margin, yPos + 12);
 
   // Company Details
   doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
-  doc.text(user.email, margin, yPos + 16);
-  doc.text(user.phone, margin, yPos + 22);
+  doc.text(`${user.email}  |  ${user.phone}`, margin, yPos + 20);
 
   // QUOTE Label
-  doc.setFontSize(24);
+  doc.setFontSize(28);
   doc.setFont('helvetica', 'bold');
-  doc.text('QUOTE', pageWidth - margin, yPos + 8, { align: 'right' });
-  doc.setFontSize(10);
+  doc.text('QUOTE', pageWidth - margin, yPos + 12, { align: 'right' });
+  doc.setFontSize(11);
   doc.setFont('helvetica', 'normal');
-  doc.text(quote.number, pageWidth - margin, yPos + 16, { align: 'right' });
+  doc.text(quote.number, pageWidth - margin, yPos + 22, { align: 'right' });
 
-  yPos = 55;
+  yPos = 65;
 
   // Bill To Section
-  doc.setTextColor(...mutedColor);
-  doc.setFontSize(9);
+  doc.setFillColor(249, 250, 251);
+  doc.roundedRect(margin, yPos - 5, (pageWidth - 2 * margin) / 2 - 10, 45, 3, 3, 'F');
+
+  doc.setTextColor(...primaryColor);
+  doc.setFontSize(8);
   doc.setFont('helvetica', 'bold');
-  doc.text('BILL TO', margin, yPos);
+  doc.text('BILL TO', margin + 10, yPos + 5);
 
   doc.setTextColor(...textColor);
-  doc.setFontSize(11);
+  doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
-  doc.text(client.name, margin, yPos + 7);
+  doc.text(client.name, margin + 10, yPos + 15);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-  doc.text(client.email, margin, yPos + 14);
-  doc.text(client.address, margin, yPos + 21);
-  doc.text(`${client.zipCode} ${client.city}`, margin, yPos + 28);
+  doc.setFontSize(9);
+  doc.setTextColor(...mutedColor);
+  doc.text(client.email, margin + 10, yPos + 22);
+  doc.text(client.address, margin + 10, yPos + 29);
+  doc.text(`${client.zipCode} ${client.city}`, margin + 10, yPos + 36);
 
   // Quote Details Section
-  const detailsX = pageWidth - margin - 60;
+  const detailsX = pageWidth / 2 + 10;
+  doc.setFillColor(249, 250, 251);
+  doc.roundedRect(detailsX, yPos - 5, (pageWidth - 2 * margin) / 2 - 10, 45, 3, 3, 'F');
+
+  doc.setTextColor(...primaryColor);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'bold');
+  doc.text('QUOTE DETAILS', detailsX + 10, yPos + 5);
+
   doc.setTextColor(...mutedColor);
   doc.setFontSize(9);
-  doc.setFont('helvetica', 'bold');
-  doc.text('QUOTE DATE', detailsX, yPos);
-  doc.text('VALID UNTIL', detailsX, yPos + 18);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Date:', detailsX + 10, yPos + 15);
+  doc.text('Valid Until:', detailsX + 10, yPos + 24);
+  doc.text('Status:', detailsX + 10, yPos + 33);
 
   doc.setTextColor(...textColor);
-  doc.setFontSize(10);
-  doc.setFont('helvetica', 'normal');
-  doc.text(formatDate(quote.createdDate), detailsX, yPos + 7);
-  doc.text(formatDate(quote.validUntil), detailsX, yPos + 25);
+  doc.setFont('helvetica', 'bold');
+  doc.text(formatDate(quote.createdDate), detailsX + 50, yPos + 15);
+  doc.text(formatDate(quote.validUntil), detailsX + 50, yPos + 24);
+  doc.text(quote.status.toUpperCase(), detailsX + 50, yPos + 33);
 
-  yPos = 100;
+  yPos = 120;
 
   // Line Items Table
   const tableData = quote.lines.map((line) => {
@@ -96,113 +104,131 @@ export function generatePDF(quote: Quote, client: Client, user: User): void {
     ];
   });
 
-  doc.autoTable({
+  autoTable(doc, {
     startY: yPos,
-    head: [['Description', 'Qty', 'Price', 'Tax', 'Total']],
+    head: [['Description', 'Qty', 'Unit Price', 'Tax', 'Total']],
     body: tableData,
     margin: { left: margin, right: margin },
     headStyles: {
-      fillColor: [249, 250, 251],
-      textColor: [107, 114, 128],
+      fillColor: [79, 70, 229],
+      textColor: [255, 255, 255],
       fontStyle: 'bold',
       fontSize: 9,
+      cellPadding: 6,
     },
     bodyStyles: {
       textColor: [17, 24, 39],
-      fontSize: 10,
+      fontSize: 9,
+      cellPadding: 5,
     },
     columnStyles: {
       0: { cellWidth: 'auto' },
-      1: { cellWidth: 30, halign: 'right' },
+      1: { cellWidth: 25, halign: 'center' },
       2: { cellWidth: 30, halign: 'right' },
-      3: { cellWidth: 20, halign: 'right' },
-      4: { cellWidth: 30, halign: 'right' },
+      3: { cellWidth: 20, halign: 'center' },
+      4: { cellWidth: 30, halign: 'right', fontStyle: 'bold' },
     },
     alternateRowStyles: {
       fillColor: [249, 250, 251],
     },
+    styles: {
+      lineColor: [229, 231, 235],
+      lineWidth: 0.5,
+    },
   });
 
-  yPos = doc.lastAutoTable.finalY + 10;
+  // Get the final Y position after the table
+  const finalY = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
+  yPos = finalY + 15;
 
-  // Totals
+  // Totals Box
   const totals = calculateQuoteTotals(quote.lines);
-  const totalsX = pageWidth - margin - 80;
+  const totalsBoxWidth = 100;
+  const totalsX = pageWidth - margin - totalsBoxWidth;
 
-  doc.setFontSize(10);
+  doc.setFillColor(249, 250, 251);
+  doc.roundedRect(totalsX, yPos - 5, totalsBoxWidth, 50, 3, 3, 'F');
+
+  doc.setFontSize(9);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(...mutedColor);
-  doc.text('Subtotal', totalsX, yPos);
+  doc.text('Subtotal', totalsX + 10, yPos + 5);
   doc.setTextColor(...textColor);
-  doc.text(formatCurrency(totals.subtotal), pageWidth - margin, yPos, { align: 'right' });
+  doc.text(formatCurrency(totals.subtotal), pageWidth - margin - 10, yPos + 5, { align: 'right' });
 
+  let taxY = yPos + 5;
   totals.taxBreakdown.forEach((tax) => {
-    yPos += 7;
+    taxY += 10;
     doc.setTextColor(...mutedColor);
-    doc.text(`Tax (${tax.rate}%)`, totalsX, yPos);
+    doc.text(`Tax (${tax.rate}%)`, totalsX + 10, taxY);
     doc.setTextColor(...textColor);
-    doc.text(formatCurrency(tax.amount), pageWidth - margin, yPos, { align: 'right' });
+    doc.text(formatCurrency(tax.amount), pageWidth - margin - 10, taxY, { align: 'right' });
   });
 
-  yPos += 10;
+  // Total line
+  taxY += 8;
   doc.setDrawColor(200, 200, 200);
-  doc.line(totalsX, yPos, pageWidth - margin, yPos);
+  doc.line(totalsX + 10, taxY, pageWidth - margin - 10, taxY);
 
-  yPos += 8;
+  taxY += 10;
   doc.setFontSize(12);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(...textColor);
-  doc.text('Total', totalsX, yPos);
+  doc.text('TOTAL', totalsX + 10, taxY);
   doc.setTextColor(...primaryColor);
-  doc.text(formatCurrency(totals.total), pageWidth - margin, yPos, { align: 'right' });
+  doc.text(formatCurrency(totals.total), pageWidth - margin - 10, taxY, { align: 'right' });
 
   // Notes & Terms
-  yPos += 20;
+  yPos = taxY + 25;
 
   if (quote.notes) {
-    doc.setTextColor(...mutedColor);
+    doc.setTextColor(...primaryColor);
     doc.setFontSize(9);
     doc.setFont('helvetica', 'bold');
     doc.text('NOTES', margin, yPos);
 
-    yPos += 6;
+    yPos += 8;
     doc.setTextColor(...textColor);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
+    doc.setFontSize(9);
     const notesLines = doc.splitTextToSize(quote.notes, pageWidth - (2 * margin));
     doc.text(notesLines, margin, yPos);
-    yPos += notesLines.length * 5 + 10;
+    yPos += notesLines.length * 5 + 12;
   }
 
   if (quote.terms) {
-    doc.setTextColor(...mutedColor);
+    doc.setTextColor(...primaryColor);
     doc.setFontSize(9);
     doc.setFont('helvetica', 'bold');
     doc.text('TERMS & CONDITIONS', margin, yPos);
 
-    yPos += 6;
-    doc.setTextColor(...textColor);
+    yPos += 8;
+    doc.setTextColor(...mutedColor);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
+    doc.setFontSize(8);
     const termsLines = doc.splitTextToSize(quote.terms, pageWidth - (2 * margin));
     doc.text(termsLines, margin, yPos);
   }
 
   // Footer
-  const footerY = doc.internal.pageSize.getHeight() - 15;
+  const footerY = doc.internal.pageSize.getHeight() - 20;
+
+  // Footer line
+  doc.setDrawColor(229, 231, 235);
+  doc.line(margin, footerY - 5, pageWidth - margin, footerY - 5);
+
   doc.setTextColor(...mutedColor);
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
   doc.text(
-    `Generated by Invoixer • ${user.companyName}`,
-    pageWidth / 2,
-    footerY,
-    { align: 'center' }
+    `Generated by Invoixer`,
+    margin,
+    footerY
   );
 
   // Company address footer
   const addressLine = `${user.address}, ${user.zipCode} ${user.city}`;
-  doc.text(addressLine, pageWidth / 2, footerY + 5, { align: 'center' });
+  doc.text(addressLine, pageWidth - margin, footerY, { align: 'right' });
 
   // Save PDF
   doc.save(`${quote.number}.pdf`);

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { FileText, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowRight, ArrowLeft, CheckCircle2, FileText, Users, TrendingUp } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { useApp } from '../contexts/AppContext';
 import type { User } from '../types';
@@ -15,6 +15,12 @@ interface OnboardingData {
   phone: string;
   isSoleProprietor: boolean;
 }
+
+const features = [
+  { icon: FileText, text: 'Create professional quotes in under 2 minutes' },
+  { icon: Users, text: 'Manage clients and services effortlessly' },
+  { icon: TrendingUp, text: 'Track conversion rates and revenue' },
+];
 
 export default function Login() {
   const navigate = useNavigate();
@@ -50,46 +56,103 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary-600 to-primary-800 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center">
-              <FileText className="w-7 h-7 text-primary-600" />
-            </div>
-            <span className="text-3xl font-bold text-white">Invoixer</span>
-          </div>
-          <p className="text-primary-100">
-            Professional quote generator for freelancers and small businesses
-          </p>
+    <div className="min-h-screen flex">
+      {/* Left Panel - Decorative */}
+      <div
+        className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 relative overflow-hidden"
+        style={{
+          background: 'linear-gradient(135deg, #312e81 0%, #1e1b4b 50%, #0f0d24 100%)',
+        }}
+      >
+        {/* Background decorations */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-1/4 -left-20 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-1/4 right-0 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border border-white/5 rounded-full" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] border border-white/5 rounded-full" />
         </div>
 
-        {/* Form Card */}
-        <div className="bg-white rounded-2xl shadow-xl p-8">
-          <div className="mb-6">
-            <div className="flex items-center gap-2 mb-2">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                step >= 1 ? 'bg-primary-600 text-white' : 'bg-gray-200 text-gray-500'
-              }`}>
-                1
+        {/* Logo */}
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="w-12 h-12 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-xl flex items-center justify-center shadow-lg">
+            <Sparkles className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <span className="text-2xl font-bold text-white">Invoixer</span>
+            <p className="text-sm text-indigo-300">Quote Generator</p>
+          </div>
+        </div>
+
+        {/* Features */}
+        <div className="relative z-10 space-y-8">
+          <h1 className="text-4xl font-bold text-white leading-tight">
+            Win more clients with<br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 to-purple-300">
+              professional quotes
+            </span>
+          </h1>
+          <div className="space-y-4">
+            {features.map((feature, index) => (
+              <div key={index} className="flex items-center gap-4">
+                <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center">
+                  <feature.icon className="w-5 h-5 text-indigo-300" />
+                </div>
+                <p className="text-indigo-100">{feature.text}</p>
               </div>
-              <div className={`flex-1 h-1 rounded ${step >= 2 ? 'bg-primary-600' : 'bg-gray-200'}`} />
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                step >= 2 ? 'bg-primary-600 text-white' : 'bg-gray-200 text-gray-500'
-              }`}>
-                2
+            ))}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <p className="relative z-10 text-sm text-indigo-300/60">
+          Trusted by 10,000+ freelancers and small businesses
+        </p>
+      </div>
+
+      {/* Right Panel - Form */}
+      <div className="flex-1 flex items-center justify-center p-6 lg:p-12 bg-gray-50">
+        <div className="w-full max-w-md">
+          {/* Mobile Logo */}
+          <div className="lg:hidden text-center mb-8">
+            <div className="inline-flex items-center gap-3 mb-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                <Sparkles className="w-6 h-6 text-white" />
               </div>
+              <span className="text-2xl font-bold text-gray-900">Invoixer</span>
             </div>
-            <h2 className="text-xl font-semibold text-gray-900">
-              {step === 1 ? 'Welcome! Let\'s get started' : 'Business details'}
+          </div>
+
+          {/* Step Indicator */}
+          <div className="flex items-center gap-3 mb-8">
+            <div className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold transition-all ${
+              step >= 1 ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-500'
+            }`}>
+              {step > 1 ? <CheckCircle2 className="w-5 h-5" /> : '1'}
+            </div>
+            <div className={`flex-1 h-1 rounded-full transition-all ${
+              step >= 2 ? 'bg-indigo-600' : 'bg-gray-200'
+            }`} />
+            <div className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold transition-all ${
+              step >= 2 ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-500'
+            }`}>
+              2
+            </div>
+          </div>
+
+          {/* Form Header */}
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-gray-900">
+              {step === 1 ? 'Welcome! Let\'s get started' : 'Almost there!'}
             </h2>
-            <p className="text-sm text-gray-500 mt-1">
-              {step === 1 ? 'Enter your email and company name' : 'Enter your business address'}
+            <p className="text-gray-500 mt-2">
+              {step === 1
+                ? 'Enter your email and company name to begin'
+                : 'Add your business address to complete setup'}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          {/* Form */}
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {step === 1 && (
               <>
                 <div>
@@ -105,9 +168,10 @@ export default function Login() {
                     })}
                     className="input"
                     placeholder="you@company.com"
+                    autoFocus
                   />
                   {errors.email && (
-                    <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
+                    <p className="text-sm text-red-600 mt-1.5">{errors.email.message}</p>
                   )}
                 </div>
 
@@ -120,18 +184,18 @@ export default function Login() {
                     placeholder="Your Company LLC"
                   />
                   {errors.companyName && (
-                    <p className="text-sm text-red-600 mt-1">{errors.companyName.message}</p>
+                    <p className="text-sm text-red-600 mt-1.5">{errors.companyName.message}</p>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 pt-2">
+                <div className="flex items-center gap-3 p-4 bg-gray-100 rounded-xl">
                   <input
                     type="checkbox"
                     {...register('isSoleProprietor')}
                     id="isSoleProprietor"
-                    className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                    className="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
                   />
-                  <label htmlFor="isSoleProprietor" className="text-sm text-gray-600">
+                  <label htmlFor="isSoleProprietor" className="text-sm text-gray-700">
                     I am a sole proprietor / freelancer
                   </label>
                 </div>
@@ -147,9 +211,10 @@ export default function Login() {
                     {...register('address', { required: 'Address is required' })}
                     className="input"
                     placeholder="123 Main Street"
+                    autoFocus
                   />
                   {errors.address && (
-                    <p className="text-sm text-red-600 mt-1">{errors.address.message}</p>
+                    <p className="text-sm text-red-600 mt-1.5">{errors.address.message}</p>
                   )}
                 </div>
 
@@ -163,7 +228,7 @@ export default function Login() {
                       placeholder="10001"
                     />
                     {errors.zipCode && (
-                      <p className="text-sm text-red-600 mt-1">{errors.zipCode.message}</p>
+                      <p className="text-sm text-red-600 mt-1.5">{errors.zipCode.message}</p>
                     )}
                   </div>
                   <div>
@@ -175,7 +240,7 @@ export default function Login() {
                       placeholder="New York"
                     />
                     {errors.city && (
-                      <p className="text-sm text-red-600 mt-1">{errors.city.message}</p>
+                      <p className="text-sm text-red-600 mt-1.5">{errors.city.message}</p>
                     )}
                   </div>
                 </div>
@@ -189,7 +254,7 @@ export default function Login() {
                     placeholder="(555) 123-4567"
                   />
                   {errors.phone && (
-                    <p className="text-sm text-red-600 mt-1">{errors.phone.message}</p>
+                    <p className="text-sm text-red-600 mt-1.5">{errors.phone.message}</p>
                   )}
                 </div>
               </>
@@ -200,22 +265,23 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="btn-secondary flex-1"
+                  className="btn-secondary"
                 >
+                  <ArrowLeft className="w-4 h-4" />
                   Back
                 </button>
               )}
               <button type="submit" className="btn-primary flex-1">
                 {step === 1 ? 'Continue' : 'Get started'}
-                <ArrowRight className="w-4 h-4 ml-2" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </form>
-        </div>
 
-        <p className="text-center text-primary-100 text-sm mt-6">
-          Your data is stored locally in your browser.
-        </p>
+          <p className="text-center text-gray-400 text-sm mt-8">
+            Your data is stored locally in your browser. No account needed.
+          </p>
+        </div>
       </div>
     </div>
   );
